@@ -1,0 +1,14 @@
+:root { color-scheme: dark; font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #050713; }
+* { box-sizing: border-box; }
+html, body, main { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+main { position: relative; isolation: isolate; background: #050713; }
+canvas { display: block; width: 100%; height: 100%; touch-action: manipulation; cursor: crosshair; }
+.controls { position: absolute; bottom: max(19px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 10px; z-index: 2; text-align: center; width: max-content; max-width: calc(100% - 32px); }
+.controls p { font-size: .8rem; color: #d7c2c2; letter-spacing: .025em; margin: 0; text-shadow: 0 2px 10px #000; opacity: .85; }
+button { appearance: none; display: flex; align-items: center; gap: .42em; justify-content: center; padding: 10px 19px; font: 500 .875rem system-ui,sans-serif; line-height: 1; border: 1px solid rgba(240,196,165,.28); border-radius: 999px; color:#f7dbbe; background: rgba(8,10,23,.72); backdrop-filter: blur(12px); cursor: pointer; transition: background .18s, border .18s, transform .18s; }
+button span { font-size: 1.1em; }
+button:hover { background: rgba(72,33,43,.84); border-color: #c88b82; }
+button:active { transform: scale(.97); }
+button:focus-visible { outline: 2px solid #ffd6b5; outline-offset: 4px; }
+.accessibility-message { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-height: 450px) { .controls { flex-direction: row; bottom: 10px; } }
