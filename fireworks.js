@@ -354,14 +354,20 @@
     dialog img{max-height:48vh;max-width:100%;border:5px solid ivory}
     @media(max-height:480px){.controls{gap:4px;flex-direction:column;bottom:3px}.actions button{padding:7px 10px}#hint.verse{font-size:14px}}
     </style>
-    <div class="actions"><button id="note" hidden>♡ Open letter</button><button id="song">♪ Add music</button></div>
+    <div class="actions"><button id="note" hidden>♡ Open letter</button><button id="song">♪ Play Perfect</button></div>
     <input hidden type="file" accept="audio/*" id="track">
   `);
   controls.querySelector('.actions').prepend(replay);
-  document.body.insertAdjacentHTML('beforeend',`<dialog aria-label="A letter for Alisha"><button id="closeNote">Close ×</button><p></p><button id="album">Our photos</button><section hidden><img alt="A moment together"><button id="nextPhoto" hidden>Next photo →</button><button id="more">Add photos on this device</button><input type="file" multiple accept="image/*" hidden></section></dialog>`);
-  const $=id=>document.getElementById(id), box=document.querySelector('dialog'), music=new Audio();
-  const photos=[window.COUPLE_PORTRAIT], gallery=box.querySelector('section'), file=gallery.querySelector('input'), picture=gallery.querySelector('img');
-  let index=0,timer;
+  document.body.insertAdjacentHTML('beforeend',`<dialog aria-label="A letter for Alisha"><button id="closeNote">Close ×</button><p></p><button id="album">Our photos</button><section hidden><img alt="A moment together"><button id="nextPhoto">Next photo →</button><small id="count"></small><button id="more">Add photos on this device</button><input type="file" multiple accept="image/*" hidden></section></dialog>`);
+  const $=id=>document.getElementById(id), box=document.querySelector('dialog'), music=new Audio('perfect.mp3'); music.loop=true; music.volume=.55;
+  const photos=[window.COUPLE_PORTRAIT,...Array.from({length:5},(_,i)=>'memory-'+(i+1)+'.jpg')], gallery=box.querySelector('section'), file=gallery.querySelector('input'), picture=gallery.querySelector('img');
+  let index=0,timer,slide;
+  function displayPhoto(){
+    picture.src=photos[index];
+    $('count').textContent=(index+1)+' / '+photos.length;
+  }
+  function advance(){index=(index+1)%photos.length;displayPhoto()}
+  canvas.addEventListener('pointerdown',()=>{if(!music.currentTime&&music.paused)music.play().catch(()=>{})},{once:true});
   $('song').onclick=()=>music.src?(music.paused?music.play().catch(()=>music.removeAttribute('src')):music.pause()):$('track').click();
   $('track').onchange=e=>{if(e.target.files.length){music.src=URL.createObjectURL(e.target.files[0]);music.loop=true;music.play().catch(()=>alert('Choose a playable audio file.'))}};
   music.onplay=()=>$('song').textContent='♪ Pause';
@@ -372,12 +378,12 @@
     const line=box.querySelector('p');line.hidden=false;line.textContent=reduced?words:'';
     let n=0;if(!reduced)timer=setInterval(()=>{line.textContent=words.slice(0,++n);if(n>=words.length)clearInterval(timer)},32);
   };
-  box.onclose=()=>clearInterval(timer);
+  box.onclose=()=>{clearInterval(timer);clearInterval(slide)};
   $('closeNote').onclick=()=>box.close();
-  $('album').onclick=()=>{clearInterval(timer);box.querySelector('p').hidden=true;$('album').hidden=true;gallery.hidden=false;picture.src=photos[index]};
+  $('album').onclick=()=>{clearInterval(timer);box.querySelector('p').hidden=true;$('album').hidden=true;gallery.hidden=false;displayPhoto();if(!reduced)slide=setInterval(advance,5000)};
   $('more').onclick=()=>file.click();
-  file.onchange=()=>{if(file.files.length){index=photos.length;for(const f of file.files)photos.push(URL.createObjectURL(f));picture.src=photos[index];$('nextPhoto').hidden=false}};
-  $('nextPhoto').onclick=()=>picture.src=photos[index=(index+1)%photos.length];
+  file.onchange=()=>{if(file.files.length){index=photos.length;for(const f of file.files)photos.push(URL.createObjectURL(f));displayPhoto();$('nextPhoto').hidden=false}};
+  $('nextPhoto').onclick=()=>{clearInterval(slide);advance()};
   function heart(a){
     return [Math.sin(a)**3,-(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a))/16];
   }
